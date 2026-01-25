@@ -36,6 +36,7 @@ app.add_middleware(
         "https://smart-summarizer-frontend.vercel.app",
         "https://smart-summarizer-frontend-ujco.vercel.app",
         "https://smart-summarizer-frontend-5lxj.vercel.app",
+        "https://smart-summarizer-frontend-gtj3.vercel.app"
         "http://localhost:3000",
     ],
     allow_credentials=True,
