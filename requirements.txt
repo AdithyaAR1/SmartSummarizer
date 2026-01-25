@@ -9,3 +9,4 @@ python-pptx
 ebooklib
 moviepy
 faster-whisper
+beautifulsoup4
