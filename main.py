@@ -32,7 +32,8 @@ app = FastAPI(title="SmartSummarizer – Universal Backend (OpenAI)")
 
 app.add_middleware(
     CORSMiddleware,
-    allow_origins=["http://localhost:3000",],
+    allow_origins=["https://smart-summarizer-frontend.vercel.app",
+                   "http://localhost:3000"],
     allow_methods=["*"],
     allow_headers=["*"],
 )
