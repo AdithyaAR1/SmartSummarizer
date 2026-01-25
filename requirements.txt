@@ -10,3 +10,4 @@ ebooklib
 moviepy
 faster-whisper
 beautifulsoup4
+openai
