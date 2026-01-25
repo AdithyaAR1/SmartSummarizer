@@ -1,0 +1,11 @@
+fastapi
+uvicorn
+pdfplumber
+pytesseract
+pillow
+python-docx
+openpyxl
+python-pptx
+ebooklib
+moviepy
+faster-whisper
