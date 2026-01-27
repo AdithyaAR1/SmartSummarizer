@@ -1,36 +1,57 @@
-This is a [Next.js](https://nextjs.org) project bootstrapped with [`create-next-app`](https://nextjs.org/docs/app/api-reference/cli/create-next-app).
+# SmartSummarizer – Frontend
 
-## Getting Started
+The SmartSummarizer frontend is a web-based single-page application designed to interact with the SmartSummarizer backend API and present AI-generated summaries in a clean, readable format.
 
-First, run the development server:
+The frontend is intentionally lightweight and API-driven, focusing on usability and clear data presentation rather than complex client-side logic.
 
-```bash
-npm run dev
-# or
-yarn dev
-# or
-pnpm dev
-# or
-bun dev
-```
+---
 
-Open [http://localhost:3000](http://localhost:3000) with your browser to see the result.
+## Purpose
 
-You can start editing the page by modifying `app/page.tsx`. The page auto-updates as you edit the file.
+- Provide a simple interface for uploading multimodal inputs
+- Trigger backend processing via API calls
+- Display structured summaries returned by the backend
+- Handle loading, success, and error states gracefully
 
-This project uses [`next/font`](https://nextjs.org/docs/app/building-your-application/optimizing/fonts) to automatically optimize and load [Geist](https://vercel.com/font), a new font family for Vercel.
+---
 
-## Learn More
+## Core Features
 
-To learn more about Next.js, take a look at the following resources:
+- File upload interface
+- Backend API invocation
+- Summary display layout
+- Error and status handling
 
-- [Next.js Documentation](https://nextjs.org/docs) - learn about Next.js features and API.
-- [Learn Next.js](https://nextjs.org/learn) - an interactive Next.js tutorial.
+---
 
-You can check out [the Next.js GitHub repository](https://github.com/vercel/next.js) - your feedback and contributions are welcome!
+## Architecture
 
-## Deploy on Vercel
+- Single-page application (SPA)
+- Backend-agnostic API consumption
+- Environment-based API endpoint configuration
 
-The easiest way to deploy your Next.js app is to use the [Vercel Platform](https://vercel.com/new?utm_medium=default-template&filter=next.js&utm_source=create-next-app&utm_campaign=create-next-app-readme) from the creators of Next.js.
+The frontend is designed to remain decoupled from backend implementation details.
 
-Check out our [Next.js deployment documentation](https://nextjs.org/docs/app/building-your-application/deploying) for more details.
+---
+
+## Tech Stack
+
+- JavaScript / TypeScript
+- React / Next.js
+- API-based data fetching
+- Ready deployment structure
+
+---
+
+## Planned Enhancements
+
+- Complete backend integration
+- Authentication-aware UI
+- Usage feedback and quota messages
+- Improved summary visualization
+
+---
+
+## Demo
+
+▶️ https://www.linkedin.com/posts/adithya-a-r-663267261_built-smartsummarizer-an-ai-powered-saas-style-activity-7421509421865938944-UDGe?utm_source=share&utm_medium=member_desktop&rcm=ACoAAEBJwOsB6o0cB9UayqsIL-mjUvFnUsCY4wQ
