@@ -1,10 +1,7 @@
 import os
 from dataclasses import dataclass
-
-import markdown
 from openai import OpenAI
 
-# ---- OpenAI setup ----
 OPENAI_API_KEY = os.getenv("OPENAI_API_KEY")
 
 if not OPENAI_API_KEY:
@@ -13,21 +10,36 @@ if not OPENAI_API_KEY:
 client = OpenAI(api_key=OPENAI_API_KEY)
 
 
-# ---- Data model ----
 @dataclass
 class SummaryResult:
     summary: str
     truncated: bool
 
 
-# ---- Main summarizer ----
+def _clean_summary(text: str) -> str:
+    """
+    Remove markdown artifacts and keep output clean & readable.
+    """
+    replacements = [
+        ("**", ""),
+        ("##", ""),
+        ("###", ""),
+        ("- ", "• "),
+    ]
+
+    for old, new in replacements:
+        text = text.replace(old, new)
+
+    return text.strip()
+
+
 def summarize_document(
     text: str,
     model: str,
     force_llm: bool = False
 ) -> SummaryResult:
 
-    # Safety truncate (important for production)
+    # ---- Safety truncate ----
     max_chars = 20_000
     truncated = len(text) > max_chars
     if truncated:
@@ -40,8 +52,7 @@ def summarize_document(
                 "role": "system",
                 "content": (
                     "You are a professional document summarization assistant. "
-                    "Use clear headings, bullet points where appropriate, "
-                    "and structured formatting."
+                    "Write clean summaries without markdown symbols or formatting."
                 )
             },
             {
@@ -53,13 +64,10 @@ def summarize_document(
         timeout=30
     )
 
-    # Raw markdown text from LLM
-    raw_text = response.choices[0].message.content
-
-    # Convert markdown (**bold**, lists, etc.) → clean HTML
-    summary_html = markdown.markdown(raw_text)
+    raw_summary = response.choices[0].message.content
+    clean_summary = _clean_summary(raw_summary)
 
     return SummaryResult(
-        summary=summary_html,
+        summary=clean_summary,
         truncated=truncated
     )
