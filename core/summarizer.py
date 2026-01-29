@@ -1,101 +1,87 @@
-"""
-SmartSummarizer – Production Summarization Core (OpenAI)
-Author: Adithya A R
-"""
-
-import re
 import os
-from dataclasses import dataclass
+import uuid
+from fastapi import FastAPI, UploadFile, File, HTTPException
+from fastapi.middleware.cors import CORSMiddleware
 from openai import OpenAI
+import asyncio
 
-# ------------------ Config ------------------
+# ---------- APP SETUP ----------
+app = FastAPI()
 
-MAX_INPUT_CHARS = 25_000
-MAX_OUTPUT_TOKENS = 700
+app.add_middleware(
+    CORSMiddleware,
+    allow_origins=["*"],
+    allow_methods=["*"],
+    allow_headers=["*"],
+)
 
+# ---------- OPENAI CLIENT ----------
+OPENAI_API_KEY = os.getenv("OPENAI_API_KEY")
 
-# ------------------ Types ------------------
+if not OPENAI_API_KEY:
+    raise RuntimeError("OPENAI_API_KEY not found in environment variables")
 
-@dataclass
-class SummaryResult:
-    summary: str
-    truncated: bool
+client = OpenAI(api_key=OPENAI_API_KEY)
 
+# ---------- IN-MEMORY STORAGE (TEMP) ----------
+documents = {}
 
-# ------------------ Helpers ------------------
+# ---------- ROUTES ----------
+@app.get("/")
+def root():
+    return {"status": "SmartSummarizer backend running"}
 
-def _clean_text(text: str) -> str:
-    text = re.sub(r"\s+", " ", text)
-    text = re.sub(r"\[.*?\]", "", text)
-    return text.strip()
+@app.post("/upload")
+async def upload_file(user_id: str, file: UploadFile = File(...)):
+    content = await file.read()
 
+    if not content:
+        raise HTTPException(status_code=400, detail="Empty file")
 
-# ------------------ Core Logic ------------------
+    document_id = str(uuid.uuid4())
+    documents[document_id] = content.decode("utf-8", errors="ignore")
 
-def summarize_document(
-    text: str,
-    model: str,
-    force_llm: bool = False
-) -> SummaryResult:
-    """
-    Summarize extracted document text using OpenAI.
-    """
+    return {
+        "document_id": document_id,
+        "message": "File uploaded successfully"
+    }
 
-    api_key = os.getenv("OPENAI_API_KEY")
+@app.post("/summarize")
+async def summarize(user_id: str, document_id: str):
+    if document_id not in documents:
+        raise HTTPException(status_code=404, detail="Document not found")
 
-    if not api_key:
-        return SummaryResult(
-            summary="AI summarization unavailable: API key missing.",
-            truncated=False
-        )
-
-    client = OpenAI(api_key=api_key)
-
-    text = _clean_text(text)
-    truncated = False
-
-    if len(text) > MAX_INPUT_CHARS:
-        text = text[:MAX_INPUT_CHARS]
-        truncated = True
-
-    prompt = f"""
-Summarize the following content.
-
-Instructions:
-- Write 5–7 clear sentences as a paragraph
-- Then list 3–5 key bullet points
-- Focus on meaning and ideas
-- Ignore repetition, timestamps, greetings
-- Do NOT quote verbatim
-- No titles, emojis, or metadata
-
-Content:
-{text}
-"""
+    text = documents[document_id][:12000]  # safety cap
 
     try:
-        response = client.chat.completions.create(
-            model=model,
-            messages=[
-                {"role": "user", "content": prompt}
-            ],
-            max_tokens=MAX_OUTPUT_TOKENS,
-            temperature=0.3,
+        # Timeout protection for Render
+        response = await asyncio.to_thread(
+            lambda: client.chat.completions.create(
+                model="gpt-4o-mini",
+                messages=[
+                    {
+                        "role": "system",
+                        "content": "You are a professional document summarizer."
+                    },
+                    {
+                        "role": "user",
+                        "content": f"Summarize the following document clearly:\n\n{text}"
+                    }
+                ],
+                temperature=0.3,
+                timeout=30
+            )
         )
 
-        summary_text = response.choices[0].message.content.strip()
+        summary = response.choices[0].message.content
 
-        if not summary_text:
-            summary_text = "Failed to generate summary. Empty response."
-
-        return SummaryResult(
-            summary=summary_text,
-            truncated=truncated
-        )
+        return {
+            "summary": summary
+        }
 
     except Exception as e:
         print("OPENAI ERROR >>>", repr(e))
-        return SummaryResult(
-            summary=f"Failed to generate summary. OpenAI error: {e}",
-            truncated=truncated
+        raise HTTPException(
+            status_code=500,
+            detail=f"Failed to generate summary. OpenAI error: {str(e)}"
         )
