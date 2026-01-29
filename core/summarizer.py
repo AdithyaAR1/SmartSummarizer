@@ -6,20 +6,15 @@ Author: Adithya A R
 import re
 import os
 from dataclasses import dataclass
-from dotenv import load_dotenv
 from openai import OpenAI
 
-# ---- Load .env ----
-BASE_DIR = os.path.dirname(__file__)
-load_dotenv(os.path.join(BASE_DIR, "..", ".env"))
-
-OPENAI_API_KEY = os.getenv("OPENAI_API_KEY")
-OPENAI_MODEL = os.getenv("OPENAI_MODEL", "gpt-4o-mini")
+# ------------------ Config ------------------
 
 MAX_INPUT_CHARS = 25_000
 MAX_OUTPUT_TOKENS = 700
 
-client = OpenAI(api_key=OPENAI_API_KEY)
+
+# ------------------ Types ------------------
 
 @dataclass
 class SummaryResult:
@@ -27,24 +22,34 @@ class SummaryResult:
     truncated: bool
 
 
+# ------------------ Helpers ------------------
+
 def _clean_text(text: str) -> str:
     text = re.sub(r"\s+", " ", text)
     text = re.sub(r"\[.*?\]", "", text)
     return text.strip()
 
 
+# ------------------ Core Logic ------------------
+
 def summarize_document(
     text: str,
-    api_key: str = None,
-    model: str = None,
+    model: str,
     force_llm: bool = False
 ) -> SummaryResult:
+    """
+    Summarize extracted document text using OpenAI.
+    """
 
-    if not OPENAI_API_KEY:
+    api_key = os.getenv("OPENAI_API_KEY")
+
+    if not api_key:
         return SummaryResult(
             summary="AI summarization unavailable: API key missing.",
             truncated=False
         )
+
+    client = OpenAI(api_key=api_key)
 
     text = _clean_text(text)
     truncated = False
@@ -70,7 +75,7 @@ Content:
 
     try:
         response = client.chat.completions.create(
-            model=model or OPENAI_MODEL,
+            model=model,
             messages=[
                 {"role": "user", "content": prompt}
             ],
@@ -83,9 +88,13 @@ Content:
         if not summary_text:
             summary_text = "Failed to generate summary. Empty response."
 
-        return SummaryResult(summary=summary_text, truncated=truncated)
+        return SummaryResult(
+            summary=summary_text,
+            truncated=truncated
+        )
 
     except Exception as e:
+        print("OPENAI ERROR >>>", repr(e))
         return SummaryResult(
             summary=f"Failed to generate summary. OpenAI error: {e}",
             truncated=truncated
