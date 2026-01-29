@@ -1,7 +1,10 @@
 import os
 from dataclasses import dataclass
+
+import markdown
 from openai import OpenAI
 
+# ---- OpenAI setup ----
 OPENAI_API_KEY = os.getenv("OPENAI_API_KEY")
 
 if not OPENAI_API_KEY:
@@ -10,12 +13,14 @@ if not OPENAI_API_KEY:
 client = OpenAI(api_key=OPENAI_API_KEY)
 
 
+# ---- Data model ----
 @dataclass
 class SummaryResult:
     summary: str
     truncated: bool
 
 
+# ---- Main summarizer ----
 def summarize_document(
     text: str,
     model: str,
@@ -33,7 +38,11 @@ def summarize_document(
         messages=[
             {
                 "role": "system",
-                "content": "You are a professional document summarization assistant."
+                "content": (
+                    "You are a professional document summarization assistant. "
+                    "Use clear headings, bullet points where appropriate, "
+                    "and structured formatting."
+                )
             },
             {
                 "role": "user",
@@ -44,9 +53,13 @@ def summarize_document(
         timeout=30
     )
 
-    summary_text = response.choices[0].message.content
+    # Raw markdown text from LLM
+    raw_text = response.choices[0].message.content
+
+    # Convert markdown (**bold**, lists, etc.) → clean HTML
+    summary_html = markdown.markdown(raw_text)
 
     return SummaryResult(
-        summary=summary_text,
+        summary=summary_html,
         truncated=truncated
     )
