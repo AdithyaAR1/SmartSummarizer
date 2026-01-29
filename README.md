@@ -32,7 +32,7 @@ The backend follows a layered, API-driven architecture:
    - Detects input type
    - Validates file format and size
    - Normalizes request payloads
-   - 
+     
 2. **Pre-processing Layer**
    - OCR for image inputs
    - Speech-to-text for audio and video
@@ -42,12 +42,13 @@ The backend follows a layered, API-driven architecture:
    - Prompt-driven LLM summarization
    - Token-aware handling of long inputs
    - Structured output generation
-   - 
+     
 4. **API Response Layer**
    - Returns clean JSON responses
    - Optimized for frontend rendering and UX
 
 Each layer is intentionally decoupled, allowing independent scaling or replacement.
+
 ---
 
 ## Deployment Status
@@ -56,6 +57,7 @@ Each layer is intentionally decoupled, allowing independent scaling or replaceme
 - **Platform:** Render
 - **Access:** Public backend API
 The backend is independently testable via API calls and actively powers the deployed frontend.
+
 ---
 
 ## Tech Stack
