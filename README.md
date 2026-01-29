@@ -1,19 +1,18 @@
 # SmartSummarizer – Backend
 
-The SmartSummarizer backend is an API-first, cloud-hosted service responsible for ingesting multimodal inputs, processing them through AI pipelines, and returning structured summaries.
+SmartSummarizer Backend is a cloud-deployed, API-first AI service responsible for ingesting multimodal inputs, running them through modular AI pipelines, and returning structured summaries optimized for frontend consumption.
 
-The backend is designed to be modular, extensible, and frontend-agnostic, reflecting real-world AI system architecture.
-
+The backend is designed to mirror real-world AI SaaS architecture — modular, extensible, and frontend-agnostic.
 ---
 
 ## Core Responsibilities
 
-- Accept and validate multimodal inputs
-- Route inputs to appropriate processing pipelines
-- Perform OCR, transcription, and text normalization
-- Generate structured summaries using LLMs
-- Expose clean, consistent REST APIs for frontend consumption
+Accept and validate multimodal inputs
+Detect input modality and route to appropriate processing pipelines
+Perform OCR, speech-to-text, and text normalization
+Generate structured summaries using LLMs
 
+Expose clean, consistent REST APIs for frontend integration
 ---
 
 ## Supported Inputs
@@ -32,31 +31,31 @@ The backend follows a layered, API-driven architecture:
 1. **Ingestion Layer**
    - Detects input type
    - Validates file format and size
-
+   - Normalizes request payloads
+   - 
 2. **Pre-processing Layer**
-   - OCR for images
-   - Speech-to-text for audio/video
-   - Text normalization for documents
+   - OCR for image inputs
+   - Speech-to-text for audio and video
+   - Text normalization for document formats
 
 3. **Summarization Layer**
    - Prompt-driven LLM summarization
    - Token-aware handling of long inputs
-
+   - Structured output generation
+   - 
 4. **API Response Layer**
-   - Returns structured JSON optimized for frontend rendering
+   - Returns clean JSON responses
+   - Optimized for frontend rendering and UX
 
-The system is designed so each layer can be extended or replaced independently.
-
+Each layer is intentionally decoupled, allowing independent scaling or replacement.
 ---
 
 ## Deployment Status
 
-- **Deployment:** Cloud-hosted backend API
+- **Deployment:** Fully deployed and operational
 - **Platform:** Render
-
-The backend is fully functional and independently testable via API calls.
-Public frontend access is intentionally gated while integration and usage controls are finalized.
-
+- **Access:** Public backend API
+The backend is independently testable via API calls and actively powers the deployed frontend.
 ---
 
 ## Tech Stack
@@ -64,26 +63,18 @@ Public frontend access is intentionally gated while integration and usage contro
 - Python
 - FastAPI
 - LLM APIs
-- OCR & speech processing libraries
-- Environment-based configuration
+- OCR & Speech Processing Libraries
+- Environment-based configuration (no hardcoded secrets)
 
 ---
 
-## Design Considerations
+## Design Principles
 
-- API-first design for frontend independence
-- Modular pipelines for scalability
-- Usage-aware inference to manage cost
-- Clear separation of concerns across layers
-
----
-
-## Future Improvements
-
-- Authentication and access control
-- Request-level rate limiting
-- Persistent storage for summaries
-- Background processing for long-running jobs
+- API-first architecture
+- Modular AI pipelines
+- Cost-aware inference handling
+- Clear separation of concerns
+- Production-oriented deployment mindset
 
 ---
 
@@ -92,3 +83,13 @@ Public frontend access is intentionally gated while integration and usage contro
 A walkthrough video demonstrating backend-driven functionality is available here:
 
 ▶️ https://www.linkedin.com/posts/adithya-a-r-663267261_built-smartsummarizer-an-ai-powered-saas-style-activity-7421509421865938944-UDGe?utm_source=share&utm_medium=member_desktop&rcm=ACoAAEBJwOsB6o0cB9UayqsIL-mjUvFnUsCY4wQ
+
+---
+
+## Future Enhancements
+
+- Authentication and access control
+- Request-level rate limiting
+- Persistent storage for summaries
+- Background job handling for long-running tasks
+
