@@ -1,18 +1,19 @@
 # SmartSummarizer – Backend
-
+## Overview
 SmartSummarizer Backend is a cloud-deployed, API-first AI service responsible for ingesting multimodal inputs, running them through modular AI pipelines, and returning structured summaries optimized for frontend consumption.
 
-The backend is designed to mirror real-world AI SaaS architecture — modular, extensible, and frontend-agnostic.
+The backend is designed to mirror **real-world AI SaaS architecture** — modular, extensible, and frontend-agnostic.
+
 ---
 
 ## Core Responsibilities
 
-Accept and validate multimodal inputs
-Detect input modality and route to appropriate processing pipelines
-Perform OCR, speech-to-text, and text normalization
-Generate structured summaries using LLMs
+- Accept and validate multimodal inputs
+- Detect input modality and route to appropriate processing pipelines
+- Perform OCR, speech-to-text, and text normalization
+- Generate structured summaries using LLMs
+- Expose clean, consistent REST APIs for frontend integration
 
-Expose clean, consistent REST APIs for frontend integration
 ---
 
 ## Supported Inputs
@@ -56,6 +57,7 @@ Each layer is intentionally decoupled, allowing independent scaling or replaceme
 - **Deployment:** Fully deployed and operational
 - **Platform:** Render
 - **Access:** Public backend API
+
 The backend is independently testable via API calls and actively powers the deployed frontend.
 
 ---
