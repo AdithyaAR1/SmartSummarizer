@@ -1,10 +1,47 @@
-# SmartSummarizer – Backend
-## Overview
-SmartSummarizer Backend is a cloud-deployed, API-first AI service responsible for ingesting multimodal inputs, running them through modular AI pipelines, and returning structured summaries optimized for frontend consumption.
+# SmartSummarizer
 
-The backend is designed to mirror **real-world AI SaaS architecture** — modular, extensible, and frontend-agnostic.
+SmartSummarizer turns documents, scans, audio and video into concise summaries. This repository holds the whole project: a FastAPI backend and a Next.js web app.
+
+▶️ [Watch the demo](https://www.linkedin.com/posts/adithya-a-r-663267261_built-smartsummarizer-an-ai-powered-saas-style-activity-7421509421865938944-UDGe)
+
+| Part | Folder | Built with | Hosted on |
+|---|---|---|---|
+| Backend API | repository root | Python, FastAPI, OpenAI, Tesseract OCR, Faster-Whisper, SQLite | Render |
+| Web app | [`frontend/`](frontend) | TypeScript, React, Next.js, Tailwind CSS | Vercel |
+
+## How it works
+
+1. The web app sends a file to `POST /upload`.
+2. The backend detects the file type and extracts the text. Scanned pages and images go through OCR, and audio and video through speech-to-text.
+3. The text is saved, and the API returns a document ID.
+4. The web app calls `POST /summarize`, which sends the text to a language model and returns a summary.
+
+Main code: [`main.py`](main.py) (API), [`core/extractor.py`](core/extractor.py) (text extraction), [`core/summarizer.py`](core/summarizer.py) (summaries), [`frontend/app/components/FileUpload.tsx`](frontend/app/components/FileUpload.tsx) (upload screen).
+
+## Run it locally
+
+**Backend.** Tesseract must be installed on your computer.
+
+```bash
+pip install -r requirements.txt python-dotenv
+export OPENAI_API_KEY=your-key      # or put it in a .env file
+uvicorn main:app --reload
+```
+
+**Web app**, in a second terminal:
+
+```bash
+cd frontend
+npm install
+echo "NEXT_PUBLIC_API_BASE=http://localhost:8000" > .env.local
+npm run dev
+```
+
+Open http://localhost:3000.
 
 ---
+
+# Backend details
 
 ## Core Responsibilities
 
@@ -79,14 +116,6 @@ The backend is independently testable via API calls and actively powers the depl
 - Cost-aware inference handling
 - Clear separation of concerns
 - Production-oriented deployment mindset
-
----
-
-## Demo
-
-A walkthrough video demonstrating backend-driven functionality is available here:
-
-▶️ https://www.linkedin.com/posts/adithya-a-r-663267261_built-smartsummarizer-an-ai-powered-saas-style-activity-7421509421865938944-UDGe?utm_source=share&utm_medium=member_desktop&rcm=ACoAAEBJwOsB6o0cB9UayqsIL-mjUvFnUsCY4wQ
 
 ---
 
