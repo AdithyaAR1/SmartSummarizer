@@ -18,12 +18,19 @@ SmartSummarizer turns documents, scans, audio and video into concise summaries. 
 
 Main code: [`main.py`](main.py) (API), [`core/extractor.py`](core/extractor.py) (text extraction), [`core/summarizer.py`](core/summarizer.py) (summaries), [`frontend/app/components/FileUpload.tsx`](frontend/app/components/FileUpload.tsx) (upload screen).
 
+## Privacy and limits
+
+- Each browser gets a random ID, so visitors cannot list or open each other's files. There are no accounts.
+- Files can be up to 25 MB, and the first 20,000 characters are summarized.
+- Each visitor can process 200,000 characters a day, and the whole demo 1,000,000.
+- API keys are read from the server's environment and are never in this repository.
+
 ## Run it locally
 
 **Backend.** Tesseract must be installed on your computer.
 
 ```bash
-pip install -r requirements.txt python-dotenv
+pip install -r requirements.txt
 export OPENAI_API_KEY=your-key      # or put it in a .env file
 uvicorn main:app --reload
 ```
